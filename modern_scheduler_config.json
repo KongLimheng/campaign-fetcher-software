@@ -1,0 +1,6 @@
+{
+  "schedule_type": "interval",
+  "api_url": "http://127.0.0.1:8000/api/v1",
+  "api_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbkB6ZW5uby5jb20iLCJpYXQiOjE3NjEyMjYxNTgsInR5cGUiOiJhY2Nlc3NfdG9rZW4ifQ.dLLrh3UEtUvSTWAWg91LjsSavsIj2m-kPM15rCpH2YU",
+  "interval_seconds": 30
+}
