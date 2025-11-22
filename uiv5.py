@@ -24,7 +24,8 @@ BACKGROUND_MODE = False
 TRAY_ICON = None
 APP_INSTANCE = None
 SERVER_NAME = platform.node()
-SERVER_NAME = "DESK-31"
+# SERVER_NAME = "DESK-34"
+# STATUS_CAM = None
 
 
 def check_and_install_packages(package_list):
@@ -460,7 +461,7 @@ def update_campaign_status(api_url, cam_id, headers=None):
     try:
         # print(f"start-update ===>{time.perf_counter()}")
         response = requests.put(
-            f"{api_url}/campaign/supabase/{cam_id}?status=in-progress", headers=headers)
+            f"{api_url}/campaign/supabase/{cam_id}?new_status=in-progress", headers=headers)
 
         response.raise_for_status()
         # print(f"start-update ===>{time.perf_counter()}")
@@ -579,12 +580,12 @@ def create_folder_structure(bot_data: dict, ui_callback, api_url, headers):
         if not bot_id:
             continue
 
-        # res = update_campaign_status(
-        #     api_url=api_url, cam_id=bot_id, headers=headers)
-        # if not res:
-        #     APP_INSTANCE.log_message(
-        #         f"error update campaign {bot_id}", level='error')
-        #     continue
+        res = update_campaign_status(
+            api_url=api_url, cam_id=bot_id, headers=headers)
+        if not res:
+            APP_INSTANCE.log_message(
+                f"error update campaign {bot_id}", level='error')
+            continue
 
         main_folder = campaign_folder / Path(f"{bot_id}")
         main_folder.mkdir(exist_ok=True)
@@ -599,6 +600,9 @@ def create_folder_structure(bot_data: dict, ui_callback, api_url, headers):
             campaigns_processed += 1
             continue
 
+        stats_summary = cam.get("stats_summary")
+        total = stats_summary.get("total_accounts")
+
         for account in accounts:
             account_id = account.get('account_id')
             account_email = account.get('email', 'Unknown Email')
@@ -607,11 +611,11 @@ def create_folder_structure(bot_data: dict, ui_callback, api_url, headers):
                 rcpt_order = account.get("rcpt_order", 1)
                 account_round = account.get("account_round")
                 order_pad = f"{rcpt_order:03d}"
-                if int(account.get("account_round")) > 1:
-                    account_file_name = f"{order_pad}_{account_id}_r{account_round:02d}"
-                else:
-                    account_file_name = f"{order_pad}_{account_id}"
-                # account_file_name = account.get('file_name')
+                # if int(account.get("account_round")) > 1:
+                #     account_file_name = f"{order_pad}_{account_id}_r{account_round:02d}"
+                # else:
+                #     account_file_name = f"{order_pad}_{account_id}"
+                account_file_name = account.get('file_name')
                 account_file = main_folder / f"{account_file_name}.json"
 
                 if account_file.exists():
@@ -657,6 +661,7 @@ def get_data(api_url, headers=None):
         response = requests.get(
             f"{api_url}/campaign/supabase?server_name={SERVER_NAME}", headers=headers)
         response.raise_for_status()
+        APP_INSTANCE.log_message(f"response {response.text}")
         return ujson.loads(response.text)
     except requests.exceptions.RequestException as e:
         APP_INSTANCE.log_message(f"Error fetching data from API: {e}")

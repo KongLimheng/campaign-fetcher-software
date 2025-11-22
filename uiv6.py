@@ -1,31 +1,32 @@
 
 import json
 from pathlib import Path
-import shutil
+import platform
 import sys
 import subprocess
 import importlib
-import tempfile
 import time
 from datetime import datetime, timedelta
 import threading
-import json
 from typing import Dict, List
-import zipfile
 import customtkinter as ctk
 import os
+import concurrent.futures as cf
 import pystray
 from PIL import Image, ImageDraw
 import winshell
 from win32com.client import Dispatch
 import psutil
-from packaging import version
+import ujson
+import random
 
 # Global variable to control background state
 BACKGROUND_MODE = False
 TRAY_ICON = None
 APP_INSTANCE = None
-CURRENT_VERSION = "5.2.0"
+# SERVER_NAME = platform.node()
+SERVER_NAME = "DESK-34"
+STATUS_CAM = None
 
 
 def check_and_install_packages(package_list):
@@ -457,28 +458,15 @@ class BackgroundScheduler:
         self.log_message(message)
 
 
-def get_data(api_url, headers=None):
-    """
-    Fetch bot data from API
-    """
-    try:
-        response = requests.get(
-            f"{api_url}/campaign/supabase", headers=headers)
-        response.raise_for_status()
-        res = response.json()
-
-        return res
-    except requests.exceptions.RequestException as e:
-        print(f"Error fetching data from API: {e}")
-        return None
-
-
 def update_campaign_status(api_url, cam_id, headers=None):
     try:
+        # print(f"start-update ===>{time.perf_counter()}")
         response = requests.put(
             f"{api_url}/campaign/supabase/{cam_id}?status=in-progress", headers=headers)
 
         response.raise_for_status()
+        # print(f"start-update ===>{time.perf_counter()}")
+
         return response.json()
 
     except requests.exceptions.RequestException as e:
@@ -486,7 +474,85 @@ def update_campaign_status(api_url, cam_id, headers=None):
         return None
 
 
-def create_folder_structure(bot_data: dict, ui_callback, apiurl, headers):
+# def create_folder_structure(bot_data: dict, ui_callback, api_url, headers):
+#     """
+#     Create JSON files based on filename and account_round from campaign data
+
+#     Args:
+#         campaign_data: The campaign response data
+#         output_dir: Directory to save the JSON files
+
+#     Returns:
+#         List of created file paths
+#     """
+#     output_dir = "Campaign"
+#     created_files = []
+
+#     # Create output directory if it doesn't exist
+#     os.makedirs(output_dir, exist_ok=True)
+
+#     # Extract accounts from the campaign data
+#     campaigns = bot_data.get('data', [])
+
+#     for campaign in campaigns:
+#         campaign_id = campaign.get('id')
+#         accounts = campaign.get('accounts', [])
+
+#         # Group accounts by their file_name (without extension)
+#         file_groups = {}
+
+#         for account in accounts:
+#             file_name = account.get('file_name', '')
+#             account_round = account.get('account_round', 1)
+
+#             # Create a unique key for each file_name and account_round combination
+#             file_key = file_name
+
+#             if file_key not in file_groups:
+#                 file_groups[file_key] = {
+#                     'id': campaign_id,
+#                     'name': campaign.get('name'),
+#                     'emails_per_account': campaign.get('emails_per_account'),
+#                     'scheduled_at': campaign.get('scheduled_at'),
+#                     'account_data': account,  # Keep the full account data structure
+#                     'account_round': account_round
+#                 }
+
+#                 # Create JSON files for each file group
+#         for file_key, file_data in file_groups.items():
+#             # Ensure filename has .json extension
+#             if not file_key.endswith('.json'):
+#                 file_key += '.json'
+#             file_path = os.path.join(output_dir, file_key)
+
+#             # Prepare the data structure for the JSON file
+#             json_data = {
+#                 'account_id': file_data['account_data']['account_id'],
+#                 'email': file_data['account_data']['email'],
+#                 'status': file_data['account_data']['status'],
+#                 'proxy': file_data['account_data']['proxy'],
+#                 'security_answer': file_data['account_data']['security_answer'],
+#                 'rcpt_order': file_data['account_data']['rcpt_order'],
+#                 'account_round': file_data['account_round'],
+#                 'subject_line': file_data['account_data']['subject_line'],
+#                 'content': file_data['account_data']['content'],
+#                 'recipients': file_data['account_data']['recipients']
+#             }
+
+#             with open(file_path, 'w', encoding='utf-8') as f:
+#                 json.dump(json_data, f, indent=2, ensure_ascii=False)
+
+#             created_files.append(file_path)
+
+#     if ui_callback:
+#         ui_callback("=== Summary ===", "info")
+#         ui_callback(
+#             f"Completed at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", "info")
+
+#     print("=" * 50)
+#     return True
+
+def create_folder_structure(bot_data: dict, ui_callback, api_url, headers):
     """
     Create folder structure and JSON files based on bot data
     """
@@ -510,17 +576,17 @@ def create_folder_structure(bot_data: dict, ui_callback, apiurl, headers):
 
     for cam in campaigns_data:
         bot_id = cam.get('id')
-        bot_name = cam.get('name', 'Unnamed Bot')
+        # bot_name = cam.get('name', 'Unnamed Bot')
 
         if not bot_id:
             continue
 
-        res = update_campaign_status(
-            api_url=apiurl, cam_id=bot_id, headers=headers)
-        if not res:
-            APP_INSTANCE.log_message(
-                f"error update campaign {bot_id}", level='error')
-            continue
+        # res = update_campaign_status(
+        #     api_url=api_url, cam_id=bot_id, headers=headers)
+        # if not res:
+        #     APP_INSTANCE.log_message(
+        #         f"error update campaign {bot_id}", level='error')
+        #     continue
 
         main_folder = campaign_folder / Path(f"{bot_id}")
         main_folder.mkdir(exist_ok=True)
@@ -531,39 +597,89 @@ def create_folder_structure(bot_data: dict, ui_callback, apiurl, headers):
 
         accounts = cam.get('accounts', [])
 
-        email_creative = cam.get("email_creative")
         if not accounts:
             campaigns_processed += 1
             continue
 
+        stats_summary = cam.get("stats_summary")
+        total = stats_summary.get("total_accounts")
+
         for account in accounts:
-            account_id = account.get('id')
+            account_id = account.get('account_id')
             account_email = account.get('email', 'Unknown Email')
 
             if account_id:
-                account_file = main_folder / f"{account_id}.json"
+                rcpt_order = account.get("rcpt_order", 1)
+                account_round = account.get("account_round")
+                order_pad = f"{rcpt_order:03d}"
+
+                account_file_name = account.get('file_name')
+                account_file = main_folder / f"{account_file_name}.json"
 
                 if account_file.exists():
                     accounts_processed += 1
                     continue
 
+                subject_line = account.get("subject_line", [])
+
                 account_data = {
                     "account_id": account_id,
                     "email": account_email,
                     "status": account.get('status'),
-                    "proxy": account.get('acc_proxy'),
+                    "proxy": account.get('proxy'),
                     "security_answer": account.get('security_answer'),
                     "id": bot_id,
-                    "name": bot_name,
+                    # "name": bot_name,
                     "scheduled_at": cam.get('scheduled_at'),
-                    "subject": cam.get('subject'),
-                    "content": email_creative.get("html_content", email_creative.get("text_content", "")),
+                    "subject": random.choice(subject_line),
+                    "content": account.get('content', ""),
                     "recipients": account.get('recipients', []),
                 }
 
-                with open(account_file, 'w', encoding='utf-8') as f:
-                    json.dump(account_data, f, indent=2, ensure_ascii=False)
-                accounts_processed += 1
+                # Collect tasks to write files in parallel
+                if 'write_tasks' not in locals():
+                    write_tasks = []
+
+                write_tasks.append((account_file, account_data))
+
+        # If there are collected write tasks for this campaign, write them using a
+        # ThreadPoolExecutor with max 3 workers to perform up to 3 parallel writes.
+        if 'write_tasks' in locals() and write_tasks:
+            def _write_account_file(path, data):
+                try:
+                    # Ensure path is string for open
+                    with open(str(path), 'w', encoding='utf-8') as f:
+                        json.dump(data, f, indent=2, ensure_ascii=False)
+                    return True
+                except Exception as e:
+                    msg = f"Error writing {path}: {e}"
+                    if ui_callback:
+                        ui_callback(msg, "error")
+                    else:
+                        print(msg)
+                    return False
+
+            # Submit tasks and wait for completion, counting successful writes
+            futures = {}
+            with cf.ThreadPoolExecutor(max_workers=3) as executor:
+                for p, d in write_tasks:
+                    futures[executor.submit(_write_account_file, p, d)] = p
+
+                for future in cf.as_completed(futures):
+                    p = futures[future]
+                    try:
+                        result = future.result()
+                        if result:
+                            accounts_processed += 1
+                    except Exception as e:
+                        msg = f"Unhandled error writing {p}: {e}"
+                        if ui_callback:
+                            ui_callback(msg, "error")
+                        else:
+                            print(msg)
+
+            # clear write_tasks for next campaign iteration
+            del write_tasks
 
         campaigns_processed += 1
 
@@ -574,6 +690,20 @@ def create_folder_structure(bot_data: dict, ui_callback, apiurl, headers):
 
     print("=" * 50)
     return True
+
+
+def get_data(api_url, headers=None):
+    """
+    Fetch bot data from API
+    """
+    try:
+        response = requests.get(
+            f"{api_url}/campaign/supabase?server_name={SERVER_NAME}&status={STATUS_CAM}", headers=headers)
+        response.raise_for_status()
+        return ujson.loads(response.text)
+    except requests.exceptions.RequestException as e:
+        APP_INSTANCE.log_message(f"Error fetching data from API: {e}")
+        return None
 
 
 def fetch_and_process_data(schedule_config=None, ui_callback=None):
@@ -612,327 +742,9 @@ def fetch_and_process_data(schedule_config=None, ui_callback=None):
                     ui_callback("⚠️ No data to process", "warning")
     else:
         if ui_callback:
-            ui_callback("❌ Failed to fetch data", "error")
+            ui_callback(f"❌ Failed to fetch data", "error")
 
     return True
-
-
-class UpdateManager:
-    """Handles application updates and version management"""
-
-    def __init__(self, app_instance):
-        self.app = app_instance
-        self.current_version = CURRENT_VERSION
-        self.update_available = False
-        self.latest_version = None
-        self.release_notes = ""
-        self.download_url = None
-        self.release_assets = []
-
-        # GitHub repository configuration
-        self.repo_owner = "yourusername"  # Change to your GitHub username
-        self.repo_name = "campaign-data-pro"  # Change to your repository name
-        self.github_api_url = f"https://api.github.com/repos/{self.repo_owner}/{self.repo_name}/releases/latest"
-
-    def check_for_updates(self, silent=False):
-        """Check for available updates on GitHub Releases"""
-        try:
-            if not silent:
-                self.app.log_message(
-                    "🔍 Checking for updates on GitHub...", "info")
-
-            # Make request to GitHub API
-            headers = {
-                "Accept": "application/vnd.github.v3+json",
-                "User-Agent": "CampaignDataPro"
-            }
-
-            response = requests.get(
-                self.github_api_url, headers=headers, timeout=15)
-
-            if response.status_code == 200:
-                release_data = response.json()
-                self.latest_version = self.clean_version_tag(
-                    release_data.get("tag_name", ""))
-                self.release_notes = release_data.get(
-                    "body", "No release notes available.")
-
-                # Get download assets
-                self.release_assets = release_data.get("assets", [])
-                self.download_url = self.find_download_url()
-
-                if self.is_newer_version(self.latest_version):
-                    self.update_available = True
-                    if not silent:
-                        self.app.log_message(
-                            f"🎉 New version {self.latest_version} available on GitHub!", "success")
-                        self.app.show_update_dialog()
-                    return True
-                else:
-                    if not silent:
-                        self.app.log_message(
-                            "✅ You have the latest version", "success")
-                    return False
-
-            elif response.status_code == 404:
-                if not silent:
-                    self.app.log_message(
-                        "❌ Repository or release not found", "error")
-                return False
-            else:
-                if not silent:
-                    self.app.log_message(
-                        f"❌ GitHub API error: {response.status_code}", "error")
-                return False
-
-        except requests.exceptions.Timeout:
-            if not silent:
-                self.app.log_message("❌ Update check timed out", "error")
-            return False
-        except Exception as e:
-            if not silent:
-                self.app.log_message(f"❌ Update check failed: {e}", "error")
-            return False
-
-    def clean_version_tag(self, tag):
-        """Clean version tag from GitHub (remove 'v' prefix)"""
-        if tag.startswith('v'):
-            return tag[1:]
-        return tag
-
-    def find_download_url(self):
-        """Find the appropriate download URL from release assets"""
-        # Look for specific asset names
-        preferred_patterns = [
-            "CampaignDataPro",
-            "campaign-data-pro",
-            "windows",
-            "setup",
-            ".exe",
-            ".zip"
-        ]
-
-        for asset in self.release_assets:
-            asset_name = asset.get("name", "").lower()
-
-            # Check if this is likely the main application file
-            if any(pattern in asset_name for pattern in preferred_patterns):
-                return asset.get("browser_download_url")
-
-        # Fallback to first asset if no match found
-        if self.release_assets:
-            return self.release_assets[0].get("browser_download_url")
-
-        return None
-
-    def is_newer_version(self, version):
-        """Compare version strings"""
-        if not version:
-            return False
-
-        try:
-            current_parts = list(map(int, self.current_version.split('.')))
-            latest_parts = list(map(int, version.split('.')))
-
-            # Compare major, minor, patch
-            for i in range(max(len(current_parts), len(latest_parts))):
-                current = current_parts[i] if i < len(current_parts) else 0
-                latest = latest_parts[i] if i < len(latest_parts) else 0
-
-                if latest > current:
-                    return True
-                elif latest < current:
-                    return False
-
-            return False
-        except ValueError:
-            # If version parsing fails, use string comparison
-            return version > self.current_version
-
-    def download_update(self):
-        """Download the update package from GitHub"""
-        try:
-            if not self.download_url:
-                self.app.log_message("❌ No download URL available", "error")
-                return None
-
-            self.app.log_message("📥 Downloading update from GitHub...", "info")
-
-            # Create temp directory for download
-            temp_dir = tempfile.mkdtemp()
-            file_extension = ".zip" if ".zip" in self.download_url.lower() else ".exe"
-            download_path = os.path.join(
-                temp_dir, f"update_{self.latest_version}{file_extension}")
-
-            # Download update package
-            headers = {"User-Agent": "CampaignDataPro"}
-            response = requests.get(
-                self.download_url, headers=headers, stream=True, timeout=30)
-
-            if response.status_code == 200:
-                total_size = int(response.headers.get('content-length', 0))
-                downloaded_size = 0
-
-                with open(download_path, 'wb') as f:
-                    for chunk in response.iter_content(chunk_size=8192):
-                        if chunk:
-                            f.write(chunk)
-                            downloaded_size += len(chunk)
-
-                            # Update progress if total size is known
-                            if total_size > 0:
-                                progress = (downloaded_size / total_size) * 100
-                                self.app.update_download_progress(progress)
-
-                self.app.log_message(
-                    "✅ Update downloaded successfully", "success")
-                return download_path
-            else:
-                self.app.log_message(
-                    f"❌ Download failed: {response.status_code}", "error")
-                return None
-
-        except Exception as e:
-            self.app.log_message(f"❌ Download failed: {e}", "error")
-            return None
-
-    def apply_update(self, update_path):
-        """Apply the downloaded update"""
-        try:
-            self.app.log_message("🔄 Applying update...", "info")
-
-            if update_path.endswith('.zip'):
-                # Extract and apply ZIP update
-                return self.apply_zip_update(update_path)
-            else:
-                # Assume it's an executable installer
-                return self.run_installer(update_path)
-
-        except Exception as e:
-            self.app.log_message(f"❌ Update failed: {e}", "error")
-            return False
-
-    def apply_zip_update(self, update_path):
-        """Apply update from ZIP file"""
-        try:
-            # Extract update package
-            extract_dir = tempfile.mkdtemp()
-            with zipfile.ZipFile(update_path, 'r') as zip_ref:
-                zip_ref.extractall(extract_dir)
-
-            # Get current executable path
-            if getattr(sys, 'frozen', False):
-                # Running as executable
-                current_exe = sys.executable
-                target_dir = os.path.dirname(current_exe)
-
-                # Create update script
-                update_script = self.create_update_script(
-                    extract_dir, target_dir, current_exe)
-
-                # Launch update script and exit
-                subprocess.Popen([sys.executable, update_script])
-                sys.exit(0)
-            else:
-                # Running as script - copy files
-                script_dir = os.path.dirname(os.path.abspath(__file__))
-                self.copy_update_files(extract_dir, script_dir)
-                self.app.log_message(
-                    "✅ Update applied successfully", "success")
-                return True
-
-        except Exception as e:
-            self.app.log_message(f"❌ ZIP update failed: {e}", "error")
-            return False
-
-    def run_installer(self, installer_path):
-        """Run executable installer"""
-        try:
-            self.app.log_message("🚀 Running installer...", "info")
-
-            # Run the installer
-            subprocess.Popen([installer_path], shell=True)
-
-            # Close the application to allow installer to proceed
-            self.app.log_message(
-                "✅ Installer started. Application will close.", "success")
-            time.sleep(2)
-            sys.exit(0)
-
-        except Exception as e:
-            self.app.log_message(f"❌ Installer failed: {e}", "error")
-            return False
-
-    def create_update_script(self, extract_dir, target_dir, current_exe):
-        """Create update script for executable updates"""
-        update_script = os.path.join(tempfile.gettempdir(), "update_script.py")
-
-        script_content = f'''
-import os
-import shutil
-import time
-import subprocess
-import sys
-
-def main():
-    time.sleep(2)  # Wait for main app to close
-    
-    extract_dir = r"{extract_dir}"
-    target_dir = r"{target_dir}"
-    current_exe = r"{current_exe}"
-    
-    try:
-        print("Starting update process...")
-        
-        # Copy all files from extract dir to target dir
-        for root, dirs, files in os.walk(extract_dir):
-            for file in files:
-                src_path = os.path.join(root, file)
-                rel_path = os.path.relpath(src_path, extract_dir)
-                dst_path = os.path.join(target_dir, rel_path)
-                
-                # Create directory if needed
-                os.makedirs(os.path.dirname(dst_path), exist_ok=True)
-                
-                # Copy file
-                shutil.copy2(src_path, dst_path)
-                print(f"Updated: {{rel_path}}")
-        
-        print("Update completed successfully!")
-        
-        # Cleanup
-        shutil.rmtree(extract_dir)
-        os.remove(r"{update_script}")
-        
-        # Restart application
-        print("Restarting application...")
-        subprocess.Popen([current_exe])
-        
-    except Exception as e:
-        print(f"Update error: {{e}}")
-        input("Press Enter to close...")
-
-if __name__ == "__main__":
-    main()
-'''
-        with open(update_script, 'w') as f:
-            f.write(script_content)
-
-        return update_script
-
-    def copy_update_files(self, source_dir, target_dir):
-        """Copy update files for script-based updates"""
-        for root, dirs, files in os.walk(source_dir):
-            for file in files:
-                src_path = os.path.join(root, file)
-                rel_path = os.path.relpath(src_path, source_dir)
-                dst_path = os.path.join(target_dir, rel_path)
-
-                # Create directory if needed
-                os.makedirs(os.path.dirname(dst_path), exist_ok=True)
-
-                # Copy file
-                shutil.copy2(src_path, dst_path)
 
 
 class ModernSchedulerUI:
@@ -950,8 +762,6 @@ class ModernSchedulerUI:
             "start_time": None,
             "last_run": None
         }
-
-        self.update_manager = UpdateManager(self)
 
         # Initialize UI element references to prevent AttributeError
         self.runs_label = None
@@ -1032,27 +842,18 @@ class ModernSchedulerUI:
 
         title_label = ctk.CTkLabel(
             title_frame,
-            text=f"🎯 Campaign Data Pro v{CURRENT_VERSION}",
+            text=f"🎯 Campaign Data: {SERVER_NAME}",
             font=ctk.CTkFont(size=20, weight="bold")
         )
         title_label.pack(side="left", padx=(0, 10))
 
-        # version_label = ctk.CTkLabel(
-        #     title_frame,
-        #     text=f"v{CURRENT_VERSION}",
-        #     text_color="gray",
-        #     font=ctk.CTkFont(size=12)
-        # )
-        # version_label.pack(side="left")
-
-        # Update indicator
-        self.update_indicator = ctk.CTkLabel(
+        version_label = ctk.CTkLabel(
             title_frame,
-            text="",
-            text_color="#27ae60",
-            font=ctk.CTkFont(size=12, weight="bold")
+            text="v5.1.1",
+            text_color="gray",
+            font=ctk.CTkFont(size=12)
         )
-        self.update_indicator.pack(side="left", padx=(0, 10))
+        version_label.pack(side="left")
 
         # Live stats frame
         stats_frame = ctk.CTkFrame(header_frame, fg_color="transparent")
@@ -1089,16 +890,6 @@ class ModernSchedulerUI:
         bg_frame = ctk.CTkFrame(header_frame, fg_color="transparent")
         bg_frame.grid(row=0, column=2, sticky="e", padx=20, pady=10)
 
-        # Update check button
-        self.update_btn = ctk.CTkButton(
-            bg_frame,
-            text="🔄 Check Updates",
-            command=self.check_updates,
-            width=120,
-            height=30
-        )
-        self.update_btn.pack(side="right", padx=(10, 0))
-
         # Background mode button
         self.bg_button = ctk.CTkButton(
             bg_frame,
@@ -1132,10 +923,9 @@ class ModernSchedulerUI:
         self.tabview.add("⚙️  Settings")
         self.tabview.add("📊  Analytics")
         self.tabview.add("🔧  Background")
-        self.tabview.add("🔄  Updates")  # New updates tab
 
         # Configure tab grids
-        for tab_name in ["🎛️  Scheduler", "⚙️  Settings", "📊  Analytics", "🔧  Background", "🔄  Updates"]:
+        for tab_name in ["🎛️  Scheduler", "⚙️  Settings", "📊  Analytics", "🔧  Background"]:
             self.tabview.tab(tab_name).grid_rowconfigure(0, weight=1)
             self.tabview.tab(tab_name).grid_columnconfigure(0, weight=1)
 
@@ -1144,7 +934,6 @@ class ModernSchedulerUI:
         self.create_settings_tab()
         self.create_analytics_tab()
         self.create_background_tab()
-        self.create_updates_tab()
 
     def create_scheduler_tab(self):
         """Create scheduler tab with modern controls"""
@@ -1644,140 +1433,6 @@ class ModernSchedulerUI:
         # Load initial log content
         self.refresh_log_display()
 
-    def create_updates_tab(self):
-        """Create updates and maintenance tab"""
-        tab = self.tabview.tab("🔄  Updates")
-
-        main_frame = ctk.CTkScrollableFrame(tab)
-        main_frame.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
-        main_frame.grid_columnconfigure(0, weight=1)
-
-        # Update Section
-        update_section = ctk.CTkFrame(main_frame)
-        update_section.grid(row=0, column=0, sticky="ew", pady=(0, 15))
-        update_section.grid_columnconfigure(0, weight=1)
-
-        ctk.CTkLabel(
-            update_section,
-            text="GitHub Updates",
-            font=ctk.CTkFont(size=16, weight="bold")
-        ).grid(row=0, column=0, sticky="w", padx=15, pady=(15, 10))
-
-        # Repository info
-        repo_frame = ctk.CTkFrame(update_section, fg_color="transparent")
-        repo_frame.grid(row=1, column=0, sticky="ew", padx=15, pady=5)
-
-        ctk.CTkLabel(repo_frame, text="Repository:",
-                     font=ctk.CTkFont(weight="bold")).pack(side="left")
-        repo_url = f"github.com/{self.update_manager.repo_owner}/{self.update_manager.repo_name}"
-        ctk.CTkLabel(repo_frame, text=repo_url, text_color="#0078d7").pack(
-            side="left", padx=(10, 0))
-
-        # Version info
-        version_frame = ctk.CTkFrame(update_section, fg_color="transparent")
-        version_frame.grid(row=2, column=0, sticky="ew", padx=15, pady=5)
-
-        ctk.CTkLabel(version_frame, text="Current Version:",
-                     font=ctk.CTkFont(weight="bold")).pack(side="left")
-        ctk.CTkLabel(version_frame, text=CURRENT_VERSION).pack(
-            side="left", padx=(10, 0))
-
-        ctk.CTkLabel(version_frame, text="Latest Version:", font=ctk.CTkFont(
-            weight="bold")).pack(side="left", padx=(20, 0))
-        self.latest_version_label = ctk.CTkLabel(
-            version_frame, text="Checking...")
-        self.latest_version_label.pack(side="left", padx=(10, 0))
-
-        # Update status
-        self.update_status_label = ctk.CTkLabel(
-            update_section,
-            text="Checking GitHub for updates...",
-            font=ctk.CTkFont(size=12)
-        )
-        self.update_status_label.grid(
-            row=3, column=0, sticky="w", padx=15, pady=5)
-
-        # Download progress
-        self.progress_frame = ctk.CTkFrame(update_section)
-        self.progress_frame.grid(row=4, column=0, sticky="ew", padx=15, pady=5)
-        self.progress_frame.grid_remove()
-
-        self.progress_label = ctk.CTkLabel(
-            self.progress_frame, text="Downloading: 0%")
-        self.progress_label.pack(pady=5)
-
-        self.progress_bar = ctk.CTkProgressBar(self.progress_frame)
-        self.progress_bar.pack(fill="x", padx=10, pady=(0, 5))
-        self.progress_bar.set(0)
-
-        # Release notes
-        ctk.CTkLabel(update_section, text="Release Notes:", font=ctk.CTkFont(
-            weight="bold")).grid(row=5, column=0, sticky="w", padx=15, pady=(10, 5))
-
-        self.release_notes_text = ctk.CTkTextbox(
-            update_section,
-            height=100,
-            font=ctk.CTkFont(size=11)
-        )
-        self.release_notes_text.grid(
-            row=6, column=0, sticky="ew", padx=15, pady=(0, 10))
-        self.release_notes_text.insert(
-            "1.0", "Release notes will appear here...")
-        self.release_notes_text.configure(state="disabled")
-
-        # Update controls
-        update_controls = ctk.CTkFrame(update_section, fg_color="transparent")
-        update_controls.grid(row=7, column=0, sticky="ew", padx=15, pady=10)
-
-        self.check_update_btn = ctk.CTkButton(
-            update_controls,
-            text="🔍 Check for Updates",
-            command=self.check_updates
-        )
-        self.check_update_btn.pack(side="left", padx=(0, 10))
-
-        self.download_update_btn = ctk.CTkButton(
-            update_controls,
-            text="📥 Download Update",
-            command=self.download_update,
-            state="disabled"
-        )
-        self.download_update_btn.pack(side="left", padx=(0, 10))
-
-        # Maintenance Section
-        maintenance_section = ctk.CTkFrame(main_frame)
-        maintenance_section.grid(row=1, column=0, sticky="ew", pady=(0, 15))
-        maintenance_section.grid_columnconfigure(0, weight=1)
-
-        ctk.CTkLabel(
-            maintenance_section,
-            text="Maintenance",
-            font=ctk.CTkFont(size=16, weight="bold")
-        ).grid(row=0, column=0, sticky="w", padx=15, pady=(15, 10))
-
-        maintenance_controls = ctk.CTkFrame(
-            maintenance_section, fg_color="transparent")
-        maintenance_controls.grid(
-            row=1, column=0, sticky="ew", padx=15, pady=10)
-
-        # ctk.CTkButton(
-        #     maintenance_controls,
-        #     text="🧹 Cleanup Old Files",
-        #     command=self.cleanup_files
-        # ).pack(side="left", padx=(0, 10))
-
-        # ctk.CTkButton(
-        #     maintenance_controls,
-        #     text="💾 Create Backup",
-        #     command=self.create_backup
-        # ).pack(side="left", padx=(0, 10))
-
-        # ctk.CTkButton(
-        #     maintenance_controls,
-        #     text="📊 Show Folder Structure",
-        #     command=self.show_folder_structure
-        # ).pack(side="left")
-
     def create_status_panel(self):
         """Create bottom status panel"""
         status_frame = ctk.CTkFrame(self.app)
@@ -1817,177 +1472,6 @@ class ModernSchedulerUI:
             command=self.export_log,
             width=100
         ).pack(side="right")
-
-    def check_updates(self):
-        """Check for application updates"""
-        self.check_update_btn.configure(state="disabled", text="Checking...")
-        self.update_status_label.configure(
-            text="Checking GitHub for updates...")
-
-        thread = threading.Thread(
-            target=self._check_updates_thread, daemon=True)
-        thread.start()
-
-    def _check_updates_thread(self):
-        """Check updates in background thread"""
-        try:
-            update_available = self.update_manager.check_for_updates(
-                silent=False)
-
-            if self.app:
-                self.app.after(0, self._update_check_complete,
-                               update_available)
-        except Exception as e:
-            if self.app:
-                self.app.after(0, lambda: self.log_message(
-                    f"❌ Update check failed: {e}", "error"))
-
-    def _update_check_complete(self, update_available):
-        """Handle update check completion"""
-        self.check_update_btn.configure(
-            state="normal", text="🔍 Check for Updates")
-
-        if update_available:
-            self.update_status_label.configure(
-                text=f"🎉 Update {self.update_manager.latest_version} available!",
-                text_color="#27ae60"
-            )
-            self.latest_version_label.configure(
-                text=self.update_manager.latest_version)
-            self.download_update_btn.configure(state="normal")
-
-            # Show release notes
-            self.release_notes_text.configure(state="normal")
-            self.release_notes_text.delete("1.0", "end")
-            self.release_notes_text.insert(
-                "1.0", self.update_manager.release_notes)
-            self.release_notes_text.configure(state="disabled")
-
-            # Update header indicator
-            self.update_indicator.configure(text="🔄 Update Available!")
-        else:
-            self.update_status_label.configure(
-                text="✅ You have the latest version",
-                text_color="#27ae60"
-            )
-            self.latest_version_label.configure(text=CURRENT_VERSION)
-            self.download_update_btn.configure(state="disabled")
-            self.update_indicator.configure(text="")
-
-    def download_update(self):
-        """Download and apply update"""
-        self.download_update_btn.configure(
-            state="disabled", text="Downloading...")
-        self.progress_frame.grid()
-        self.progress_bar.set(0)
-        self.progress_label.configure(text="Downloading: 0%")
-
-        thread = threading.Thread(
-            target=self._download_update_thread, daemon=True)
-        thread.start()
-
-    def _download_update_thread(self):
-        """Download update in background thread"""
-        try:
-            update_path = self.update_manager.download_update()
-
-            if update_path and self.app:
-                self.app.after(0, self._apply_update, update_path)
-            elif self.app:
-                self.app.after(0, lambda: self.download_update_btn.configure(
-                    state="normal", text="📥 Download Update"))
-                self.progress_frame.grid_remove()
-
-        except Exception as e:
-            if self.app:
-                self.app.after(0, lambda: self.log_message(
-                    f"❌ Download failed: {e}", "error"))
-                self.progress_frame.grid_remove()
-
-    def _apply_update(self, update_path):
-        """Apply the downloaded update"""
-        try:
-            self.progress_label.configure(text="Applying update...")
-            success = self.update_manager.apply_update(update_path)
-            if success:
-                self.log_message(
-                    "✅ Update applied successfully. Restarting...", "success")
-                # Application will restart automatically
-            else:
-                self.download_update_btn.configure(
-                    state="normal", text="📥 Download Update")
-                self.progress_frame.grid_remove()
-        except Exception as e:
-            self.log_message(f"❌ Update application failed: {e}", "error")
-            self.download_update_btn.configure(
-                state="normal", text="📥 Download Update")
-            self.progress_frame.grid_remove()
-
-    def update_download_progress(self, progress):
-        """Update download progress bar"""
-        if self.app:
-            self.app.after(0, lambda: self._update_progress_ui(progress))
-
-    def _update_progress_ui(self, progress):
-        """Update progress bar in UI thread"""
-        self.progress_bar.set(progress / 100)
-        self.progress_label.configure(text=f"Downloading: {progress:.1f}%")
-
-    def show_update_dialog(self):
-        """Show update available dialog"""
-        if not self.update_manager.update_available:
-            return
-
-        dialog = ctk.CTkToplevel(self.app)
-        dialog.title("Update Available")
-        dialog.geometry("500x400")
-        dialog.transient(self.app)
-        dialog.grab_set()
-
-        # Center dialog
-        dialog.update_idletasks()
-        x = self.app.winfo_x() + (self.app.winfo_width() - dialog.winfo_width()) // 2
-        y = self.app.winfo_y() + (self.app.winfo_height() - dialog.winfo_height()) // 2
-        dialog.geometry(f"+{x}+{y}")
-
-        ctk.CTkLabel(
-            dialog,
-            text="🎉 Update Available!",
-            font=ctk.CTkFont(size=18, weight="bold")
-        ).pack(pady=20)
-
-        ctk.CTkLabel(
-            dialog,
-            text=f"Version {self.update_manager.latest_version} is available on GitHub\n"
-                 f"Your current version: {CURRENT_VERSION}",
-            font=ctk.CTkFont(size=14)
-        ).pack(pady=10)
-
-        # Release notes
-        ctk.CTkLabel(dialog, text="Release Notes:", font=ctk.CTkFont(
-            weight="bold")).pack(anchor="w", pady=(20, 5))
-
-        notes_text = ctk.CTkTextbox(dialog, height=150)
-        notes_text.pack(fill="both", expand=True, padx=20, pady=5)
-        notes_text.insert("1.0", self.update_manager.release_notes)
-        notes_text.configure(state="disabled")
-
-        # Buttons
-        button_frame = ctk.CTkFrame(dialog, fg_color="transparent")
-        button_frame.pack(pady=20)
-
-        ctk.CTkButton(
-            button_frame,
-            text="📥 Download & Install",
-            command=lambda: [self.download_update(), dialog.destroy()],
-            fg_color="#27ae60"
-        ).pack(side="left", padx=10)
-
-        ctk.CTkButton(
-            button_frame,
-            text="⏰ Remind Me Later",
-            command=dialog.destroy
-        ).pack(side="left", padx=10)
 
     def on_schedule_type_change(self):
         """Handle schedule type changes"""
@@ -2064,12 +1548,14 @@ class ModernSchedulerUI:
         """Test API connection in thread"""
         try:
             API_URL = self.api_url_var.get()
+
             HEADERS = {
                 "Authorization": f"Bearer {self.api_token_var.get()}",
                 "Content-Type": "application/json"
             }
 
-            response = requests.get(API_URL, headers=HEADERS, timeout=10)
+            response = requests.get(
+                f"{API_URL}/utils/health-check/", headers=HEADERS, timeout=10)
             if response.status_code == 200:
                 self.log_message("✅ API connection successful", "success")
             else:
