@@ -1,6 +1,6 @@
 {
   "schedule_type": "interval",
-  "api_url": "http://46.62.236.124/api/v1",
+  "api_url": "http://localhost:8000/api/v1",
   "api_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbkB6ZW5uby5jb20iLCJpYXQiOjE3NjM2NTYzMjUsInR5cGUiOiJhY2Nlc3NfdG9rZW4ifQ.otjkpb4lEdzgFgRimj5bnEvssX6nSq7dKUE8XBXjtUg",
   "interval_seconds": 300
 }

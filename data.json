@@ -1,0 +1,323 @@
+{
+  "data": [
+    {
+      "id": "282369ef-8815-4d41-8753-2245a756ad77",
+      "emails_per_account": 3,
+      "accounts": [
+        {
+          "account_id": "05b43718-1b42-4398-b3f3-5ddf45be2823",
+          "file_name": "001_05b43718-1b42-4398-b3f3-5ddf45be2823",
+          "email": "yosef.raduoyic@yahoo.com",
+          "status": "active",
+          "proxy": "zhogyichan.custom36:hello123@154.198.32.71:8083",
+          "security_answer": "53Dglb9Y",
+          "id": "282369ef-8815-4d41-8753-2245a756ad77",
+          "name": "First campaign",
+          "scheduled_at": null,
+          "rcpt_order": 1,
+          "account_round": 1,
+          "recipients": [
+            {
+              "id": "03bb259b-aef0-46e8-b0a8-e4514f0b7c2d",
+              "mailing_list_id": "4df2f508-f5cc-4dbb-b1cf-7278bfc96173",
+              "email": "amycernik@yahoo.com",
+              "first_name": "a",
+              "last_name": "b",
+              "status": "active",
+              "created_at": "2025-10-20T13:57:17.896494+00:00",
+              "address": null,
+              "city": null,
+              "state": null,
+              "country": null,
+              "postal_code": null,
+              "phone": null,
+              "company": null,
+              "custom_field_1": null,
+              "custom_field_2": null,
+              "custom_field_3": null,
+              "subject_lines": [
+                "Unlock Your Favorite Sounds: Convert Videos to MP3s Instantly!",
+                "Elevate Your Audio Game: Convert Videos to High-Quality MP3s Effortlessly!"
+              ],
+              "content": "<pre>Hello,\n\nTransform your audio experience with MP3ify! Our platform allows you to effortlessly convert your favorite videos to high-quality MP3 files in just a few clicks. Whether it’s music, podcasts, or lectures, enjoy seamless downloads and exceptional sound quality. \n\n>> https://mp3ify.com\n\nJoin thousands of satisfied users who have simplified their audio needs. Plus, our user-friendly interface ensures you can convert files quickly and easily, anytime, anywhere. \n\n>> https://mp3ify.com\n\nDon’t miss out on the ultimate audio solution—start converting today and elevate your listening experience!\n\nBest regards,  \nThe MP3ify Team</pre>"
+            },
+            {
+              "id": "0ffdffb2-69da-42a6-b975-24a4eaba6b5d",
+              "mailing_list_id": "4df2f508-f5cc-4dbb-b1cf-7278bfc96173",
+              "email": "fl_angie@yahoo.com",
+              "first_name": "a",
+              "last_name": "b",
+              "status": "active",
+              "created_at": "2025-10-20T13:57:17.896494+00:00",
+              "address": null,
+              "city": null,
+              "state": null,
+              "country": null,
+              "postal_code": null,
+              "phone": null,
+              "company": null,
+              "custom_field_1": null,
+              "custom_field_2": null,
+              "custom_field_3": null,
+              "subject_lines": [
+                "Turn Videos into Music: Try MP3ify for Free Today!",
+                "Unleash Your Music: Convert Videos to MP3 Effortlessly!"
+              ],
+              "content": "Dear Music Lover,\n\nTransform your audio experience with MP3ify! Effortlessly convert your favorite videos into high-quality MP3 files and enjoy them anywhere, anytime. Our user-friendly platform ensures a seamless process with no spam or hidden fees. \n\n>> https://mp3ify.com\n\nJoin thousands of satisfied users and start your free trial today. Discover the freedom of portable music!\n\nBest,  \nThe MP3ify Team"
+            },
+            {
+              "id": "583caacb-9649-409e-a4fe-966f1a05e799",
+              "mailing_list_id": "4df2f508-f5cc-4dbb-b1cf-7278bfc96173",
+              "email": "amarisabaker@yahoo.com",
+              "first_name": "a",
+              "last_name": "b",
+              "status": "active",
+              "created_at": "2025-10-20T13:57:17.896494+00:00",
+              "address": null,
+              "city": null,
+              "state": null,
+              "country": null,
+              "postal_code": null,
+              "phone": null,
+              "company": null,
+              "custom_field_1": null,
+              "custom_field_2": null,
+              "custom_field_3": null,
+              "subject_lines": [
+                "Unlock Your Favorite Sounds: Convert Videos to MP3 in Seconds!",
+                "Elevate Your Audio Game: Effortless Video to MP3 Conversions Await!",
+                "Transform Your Videos into Sound: Discover Hassle-Free MP3 Conversions!"
+              ],
+              "content": "Hello,\n\nTransform your audio experience with MP3ify! Our platform allows you to effortlessly convert your favorite videos to high-quality MP3 files in just a few clicks. Whether it’s music, podcasts, or lectures, enjoy seamless downloads and exceptional sound quality. \n\n>> https://mp3ify.com\n\nJoin thousands of satisfied users who have simplified their audio needs. Plus, our user-friendly interface ensures you can convert files quickly and easily, anytime, anywhere. \n\n>> https://mp3ify.com\n\nDon’t miss out on the ultimate audio solution—start converting today and elevate your listening experience!\n\nBest regards,  \nThe MP3ify Team"
+            }
+          ]
+        },
+        {
+          "account_id": "90345142-2bb6-4adb-b9f1-c1a6ee9b311b",
+          "file_name": "002_90345142-2bb6-4adb-b9f1-c1a6ee9b311b",
+          "email": "rainavwoj@yahoo.com",
+          "status": "active",
+          "proxy": "zhogyichan.custom36:hello123@154.198.32.71:8083",
+          "security_answer": "H5A0Zm2o",
+          "id": "282369ef-8815-4d41-8753-2245a756ad77",
+          "name": "First campaign",
+          "scheduled_at": null,
+          "rcpt_order": 2,
+          "account_round": 1,
+          "recipients": [
+            {
+              "id": "6173ee52-7fde-4282-a706-99b2adda66e1",
+              "mailing_list_id": "4df2f508-f5cc-4dbb-b1cf-7278bfc96173",
+              "email": "wflegler@yahoo.com",
+              "first_name": "a",
+              "last_name": "b",
+              "status": "active",
+              "created_at": "2025-10-20T13:57:17.896494+00:00",
+              "address": null,
+              "city": null,
+              "state": null,
+              "country": null,
+              "postal_code": null,
+              "phone": null,
+              "company": null,
+              "custom_field_1": null,
+              "custom_field_2": null,
+              "custom_field_3": null,
+              "subject_lines": [
+                "Unlock Your Favorite Sounds: Convert Videos to MP3s Instantly!",
+                "Elevate Your Audio Game: Convert Videos to High-Quality MP3s Effortlessly!"
+              ],
+              "content": "<pre>Hello,\n\nTransform your audio experience with MP3ify! Our platform allows you to effortlessly convert your favorite videos to high-quality MP3 files in just a few clicks. Whether it’s music, podcasts, or lectures, enjoy seamless downloads and exceptional sound quality. \n\n>> https://mp3ify.com\n\nJoin thousands of satisfied users who have simplified their audio needs. Plus, our user-friendly interface ensures you can convert files quickly and easily, anytime, anywhere. \n\n>> https://mp3ify.com\n\nDon’t miss out on the ultimate audio solution—start converting today and elevate your listening experience!\n\nBest regards,  \nThe MP3ify Team</pre>"
+            },
+            {
+              "id": "621fe071-3046-43cf-b8f6-1b2c09ffbbd7",
+              "mailing_list_id": "4df2f508-f5cc-4dbb-b1cf-7278bfc96173",
+              "email": "trent1409@yahoo.com",
+              "first_name": "a",
+              "last_name": "b",
+              "status": "active",
+              "created_at": "2025-10-20T13:57:17.896494+00:00",
+              "address": null,
+              "city": null,
+              "state": null,
+              "country": null,
+              "postal_code": null,
+              "phone": null,
+              "company": null,
+              "custom_field_1": null,
+              "custom_field_2": null,
+              "custom_field_3": null,
+              "subject_lines": [
+                "Turn Videos into Music: Try MP3ify for Free Today!",
+                "Unleash Your Music: Convert Videos to MP3 Effortlessly!"
+              ],
+              "content": "Dear Music Lover,\n\nTransform your audio experience with MP3ify! Effortlessly convert your favorite videos into high-quality MP3 files and enjoy them anywhere, anytime. Our user-friendly platform ensures a seamless process with no spam or hidden fees. \n\n>> https://mp3ify.com\n\nJoin thousands of satisfied users and start your free trial today. Discover the freedom of portable music!\n\nBest,  \nThe MP3ify Team"
+            },
+            {
+              "id": "73db68f5-a652-4e48-bee3-481ee6b5daa1",
+              "mailing_list_id": "4df2f508-f5cc-4dbb-b1cf-7278bfc96173",
+              "email": "paulbreiss@yahoo.com",
+              "first_name": "a",
+              "last_name": "b",
+              "status": "active",
+              "created_at": "2025-10-20T13:57:17.896494+00:00",
+              "address": null,
+              "city": null,
+              "state": null,
+              "country": null,
+              "postal_code": null,
+              "phone": null,
+              "company": null,
+              "custom_field_1": null,
+              "custom_field_2": null,
+              "custom_field_3": null,
+              "subject_lines": [
+                "Unlock Your Favorite Sounds: Convert Videos to MP3 in Seconds!",
+                "Elevate Your Audio Game: Effortless Video to MP3 Conversions Await!",
+                "Transform Your Videos into Sound: Discover Hassle-Free MP3 Conversions!"
+              ],
+              "content": "Hello,\n\nTransform your audio experience with MP3ify! Our platform allows you to effortlessly convert your favorite videos to high-quality MP3 files in just a few clicks. Whether it’s music, podcasts, or lectures, enjoy seamless downloads and exceptional sound quality. \n\n>> https://mp3ify.com\n\nJoin thousands of satisfied users who have simplified their audio needs. Plus, our user-friendly interface ensures you can convert files quickly and easily, anytime, anywhere. \n\n>> https://mp3ify.com\n\nDon’t miss out on the ultimate audio solution—start converting today and elevate your listening experience!\n\nBest regards,  \nThe MP3ify Team"
+            }
+          ]
+        },
+        {
+          "account_id": "675fab48-9f1a-4ad8-9d1e-2c4829215343",
+          "file_name": "003_675fab48-9f1a-4ad8-9d1e-2c4829215343",
+          "email": "nigelbowsher4yin@yahoo.com",
+          "status": "active",
+          "proxy": "zhogyichan.custom36:hello123@154.198.32.71:8083",
+          "security_answer": "SOoco036",
+          "id": "282369ef-8815-4d41-8753-2245a756ad77",
+          "name": "First campaign",
+          "scheduled_at": null,
+          "rcpt_order": 3,
+          "account_round": 1,
+          "recipients": [
+            {
+              "id": "8ac22548-c9e9-40e1-ae1d-239c713303ac",
+              "mailing_list_id": "4df2f508-f5cc-4dbb-b1cf-7278bfc96173",
+              "email": "ammar_zena@yahoo.com",
+              "first_name": "a",
+              "last_name": "b",
+              "status": "active",
+              "created_at": "2025-10-20T13:57:17.896494+00:00",
+              "address": null,
+              "city": null,
+              "state": null,
+              "country": null,
+              "postal_code": null,
+              "phone": null,
+              "company": null,
+              "custom_field_1": null,
+              "custom_field_2": null,
+              "custom_field_3": null,
+              "subject_lines": [
+                "Unlock Your Favorite Sounds: Convert Videos to MP3s Instantly!",
+                "Elevate Your Audio Game: Convert Videos to High-Quality MP3s Effortlessly!"
+              ],
+              "content": "<pre>Hello,\n\nTransform your audio experience with MP3ify! Our platform allows you to effortlessly convert your favorite videos to high-quality MP3 files in just a few clicks. Whether it’s music, podcasts, or lectures, enjoy seamless downloads and exceptional sound quality. \n\n>> https://mp3ify.com\n\nJoin thousands of satisfied users who have simplified their audio needs. Plus, our user-friendly interface ensures you can convert files quickly and easily, anytime, anywhere. \n\n>> https://mp3ify.com\n\nDon’t miss out on the ultimate audio solution—start converting today and elevate your listening experience!\n\nBest regards,  \nThe MP3ify Team</pre>"
+            },
+            {
+              "id": "a124f293-1e7b-4786-b6fd-1e8d3f931c12",
+              "mailing_list_id": "4df2f508-f5cc-4dbb-b1cf-7278bfc96173",
+              "email": "amanda_rsmith@yahoo.com",
+              "first_name": "a",
+              "last_name": "b",
+              "status": "active",
+              "created_at": "2025-10-20T13:57:17.896494+00:00",
+              "address": null,
+              "city": null,
+              "state": null,
+              "country": null,
+              "postal_code": null,
+              "phone": null,
+              "company": null,
+              "custom_field_1": null,
+              "custom_field_2": null,
+              "custom_field_3": null,
+              "subject_lines": [
+                "Turn Videos into Music: Try MP3ify for Free Today!",
+                "Unleash Your Music: Convert Videos to MP3 Effortlessly!"
+              ],
+              "content": "Dear Music Lover,\n\nTransform your audio experience with MP3ify! Effortlessly convert your favorite videos into high-quality MP3 files and enjoy them anywhere, anytime. Our user-friendly platform ensures a seamless process with no spam or hidden fees. \n\n>> https://mp3ify.com\n\nJoin thousands of satisfied users and start your free trial today. Discover the freedom of portable music!\n\nBest,  \nThe MP3ify Team"
+            },
+            {
+              "id": "c71565c0-1580-4291-bc75-21b60885e4fa",
+              "mailing_list_id": "4df2f508-f5cc-4dbb-b1cf-7278bfc96173",
+              "email": "mauroavellaneda@yahoo.com",
+              "first_name": "a",
+              "last_name": "b",
+              "status": "active",
+              "created_at": "2025-10-20T13:57:17.896494+00:00",
+              "address": null,
+              "city": null,
+              "state": null,
+              "country": null,
+              "postal_code": null,
+              "phone": null,
+              "company": null,
+              "custom_field_1": null,
+              "custom_field_2": null,
+              "custom_field_3": null,
+              "subject_lines": [
+                "Unlock Your Favorite Sounds: Convert Videos to MP3 in Seconds!",
+                "Elevate Your Audio Game: Effortless Video to MP3 Conversions Await!",
+                "Transform Your Videos into Sound: Discover Hassle-Free MP3 Conversions!"
+              ],
+              "content": "Hello,\n\nTransform your audio experience with MP3ify! Our platform allows you to effortlessly convert your favorite videos to high-quality MP3 files in just a few clicks. Whether it’s music, podcasts, or lectures, enjoy seamless downloads and exceptional sound quality. \n\n>> https://mp3ify.com\n\nJoin thousands of satisfied users who have simplified their audio needs. Plus, our user-friendly interface ensures you can convert files quickly and easily, anytime, anywhere. \n\n>> https://mp3ify.com\n\nDon’t miss out on the ultimate audio solution—start converting today and elevate your listening experience!\n\nBest regards,  \nThe MP3ify Team"
+            }
+          ]
+        },
+        {
+          "account_id": "610be7ef-3b89-4ba1-827e-06389951cb9b",
+          "file_name": "004_610be7ef-3b89-4ba1-827e-06389951cb9b",
+          "email": "tandy4uap@yahoo.com",
+          "status": "active",
+          "proxy": "zhogyichan.custom38:hello123@154.198.32.71:8083",
+          "security_answer": "9g0GQet4",
+          "id": "282369ef-8815-4d41-8753-2245a756ad77",
+          "name": "First campaign",
+          "scheduled_at": null,
+          "rcpt_order": 4,
+          "account_round": 1,
+          "recipients": [
+            {
+              "id": "ddb2cda2-2253-4af3-aff7-6562cdf9f4b6",
+              "mailing_list_id": "4df2f508-f5cc-4dbb-b1cf-7278bfc96173",
+              "email": "masmg73@yahoo.com",
+              "first_name": "a",
+              "last_name": "b",
+              "status": "active",
+              "created_at": "2025-10-20T13:57:17.896494+00:00",
+              "address": null,
+              "city": null,
+              "state": null,
+              "country": null,
+              "postal_code": null,
+              "phone": null,
+              "company": null,
+              "custom_field_1": null,
+              "custom_field_2": null,
+              "custom_field_3": null,
+              "subject_lines": [
+                "Unlock Your Favorite Sounds: Convert Videos to MP3s Instantly!",
+                "Elevate Your Audio Game: Convert Videos to High-Quality MP3s Effortlessly!"
+              ],
+              "content": "<pre>Hello,\n\nTransform your audio experience with MP3ify! Our platform allows you to effortlessly convert your favorite videos to high-quality MP3 files in just a few clicks. Whether it’s music, podcasts, or lectures, enjoy seamless downloads and exceptional sound quality. \n\n>> https://mp3ify.com\n\nJoin thousands of satisfied users who have simplified their audio needs. Plus, our user-friendly interface ensures you can convert files quickly and easily, anytime, anywhere. \n\n>> https://mp3ify.com\n\nDon’t miss out on the ultimate audio solution—start converting today and elevate your listening experience!\n\nBest regards,  \nThe MP3ify Team</pre>"
+            }
+          ]
+        }
+      ],
+      "stats_summary": {
+        "total_recipients": 10,
+        "total_accounts": 4
+      }
+    }
+  ],
+  "metadata": {
+    "total_campaigns": 1,
+    "filters_applied": {
+      "status": null
+    }
+  }
+}

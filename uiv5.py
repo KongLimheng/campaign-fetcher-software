@@ -17,7 +17,6 @@ import winshell
 from win32com.client import Dispatch
 import psutil
 import ujson
-import random
 
 # Global variable to control background state
 BACKGROUND_MODE = False
@@ -575,7 +574,6 @@ def create_folder_structure(bot_data: dict, ui_callback, api_url, headers):
 
     for cam in campaigns_data:
         bot_id = cam.get('id')
-        # bot_name = cam.get('name', 'Unnamed Bot')
 
         if not bot_id:
             continue
@@ -589,10 +587,6 @@ def create_folder_structure(bot_data: dict, ui_callback, api_url, headers):
 
         main_folder = campaign_folder / Path(f"{bot_id}")
         main_folder.mkdir(exist_ok=True)
-
-        # bot_data_file = main_folder / "bot_data.json"
-        # with open(bot_data_file, 'w', encoding='utf-8') as f:
-        #     json.dump(cam, f, indent=2, ensure_ascii=False)
 
         accounts = cam.get('accounts', [])
 
@@ -608,13 +602,6 @@ def create_folder_structure(bot_data: dict, ui_callback, api_url, headers):
             account_email = account.get('email', 'Unknown Email')
 
             if account_id:
-                rcpt_order = account.get("rcpt_order", 1)
-                account_round = account.get("account_round")
-                order_pad = f"{rcpt_order:03d}"
-                # if int(account.get("account_round")) > 1:
-                #     account_file_name = f"{order_pad}_{account_id}_r{account_round:02d}"
-                # else:
-                #     account_file_name = f"{order_pad}_{account_id}"
                 account_file_name = account.get('file_name')
                 account_file = main_folder / f"{account_file_name}.json"
 
@@ -622,7 +609,16 @@ def create_folder_structure(bot_data: dict, ui_callback, api_url, headers):
                     accounts_processed += 1
                     continue
 
-                subject_line = account.get("subject_line", [])
+                # subject_line = account.get("subject_line", [])
+                    # 🔥 Process recipients with random subject line selection
+                # processed_recipients = []
+                # for rec in account.get("recipients", []):
+                #     subject_lines = rec.get("subject_lines") or []
+
+                #     processed_recipients.append({
+                #         **rec,
+                #         "subject": random.choice(subject_lines) if subject_lines else ''
+                #     })
 
                 account_data = {
                     "account_id": account_id,
@@ -633,9 +629,9 @@ def create_folder_structure(bot_data: dict, ui_callback, api_url, headers):
                     "id": bot_id,
                     # "name": bot_name,
                     "scheduled_at": cam.get('scheduled_at'),
-                    "subject": random.choice(subject_line),
-                    "content": account.get('content', ""),
-                    "recipients": account.get('recipients', []),
+                    # "subject": random.choice(subject_line),
+                    # "content": account.get('content', ""),
+                    "recipients": account.get('recipients', [])
                 }
 
                 with open(account_file, 'w', encoding='utf-8') as f:
